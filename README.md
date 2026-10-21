@@ -58,7 +58,7 @@ You can use npm instead of Bun if that is what you already use. The project incl
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/rupongomez/rentzquip-frontend.git
+git clone https://github.com/MH-Shawon/rentzquip-frontend.git
 cd rentzquip-frontend
 ```
 
@@ -249,6 +249,4 @@ Keep changes focused and easy to review:
 
 ## Support
 
-For questions about the project or a rental, email [rupongomez@gmail.com](mailto:rupongomez@gmail.com).
-
-# L2B7-rentzquip-frontend
+For questions about the project or a rental, email [mohsinshawon18@gmail.com](mailto:mohsinshawon18@gmail.com).
