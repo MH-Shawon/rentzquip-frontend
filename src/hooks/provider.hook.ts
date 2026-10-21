@@ -1,4 +1,11 @@
 import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { getAllEquipments } from "@/api";
+import {
   becomeProvider,
   getAllProviders,
   getProviderById,
@@ -6,13 +13,7 @@ import {
   getProvidersEquipmentByUserId,
   updateProviderStatus,
 } from "@/api/provider.api";
-import { IProviderQuery } from "@/types";
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import type { IProviderQuery } from "@/types";
 
 export const useBecomeProvider = () => {
   return useMutation({
@@ -67,7 +68,41 @@ export const useUpdateProviderStatus = () => {
 export const useGetProvidersEquipmentByUserId = () => {
   return useQuery({
     queryKey: ["providersEquipment"],
-    queryFn: getProvidersEquipmentByUserId,
+    queryFn: async () => {
+      try {
+        return await getProvidersEquipmentByUserId();
+      } catch (error) {
+        const providerProfile = await getProviderProfile();
+        const providerId = providerProfile?.data?.id;
+
+        if (!providerId) {
+          throw error;
+        }
+
+        const allEquipmentResponse = await getAllEquipments({
+          page: 1,
+          limit: 1000,
+        });
+
+        const filteredData = (allEquipmentResponse?.data ?? []).filter(
+          (equipment) =>
+            equipment.providerId === providerId ||
+            equipment.provider?.id === providerId,
+        );
+
+        return {
+          ...allEquipmentResponse,
+          data: filteredData,
+          meta: {
+            ...allEquipmentResponse.meta,
+            total: filteredData.length,
+            totalPages: Math.max(1, Math.ceil(filteredData.length / 1000)),
+          },
+        };
+      }
+    },
     retry: false,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
 };

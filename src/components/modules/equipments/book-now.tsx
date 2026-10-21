@@ -18,7 +18,8 @@ export default function BookNow({
   const [quantity, setQuantity] = useState(1);
   const [selectedId, setSelectedId] = useState("");
   const { data: getMe } = useGetMe();
-  console.log(getMe);
+  const safeMax = Number.isFinite(max) ? max : 1;
+
   return (
     <div className="flex  gap-2 mt-5 items-center">
       <div className="flex items-center gap-2">
@@ -32,17 +33,22 @@ export default function BookNow({
         <Input
           type="number"
           min={1}
-          max={max}
-          value={quantity}
-          onChange={(e) =>
-            setQuantity(Math.min(max, Math.max(1, Number(e.target.value) || 1)))
-          }
+          max={safeMax}
+          value={String(quantity)}
+          onChange={(e) => {
+            const nextValue = Number(e.target.value);
+            if (!Number.isFinite(nextValue)) {
+              return;
+            }
+
+            setQuantity(Math.min(safeMax, Math.max(1, nextValue)));
+          }}
           className="w-20 text-center"
         />
 
         <Button
           type="button"
-          onClick={() => setQuantity((q) => Math.min(max, q + 1))}
+          onClick={() => setQuantity((q) => Math.min(safeMax, q + 1))}
         >
           <Plus />
         </Button>

@@ -1,4 +1,4 @@
-import { ProviderResponse } from "./provider.type";
+import type { ProviderResponse } from "./provider.type";
 
 export type CreateEquipmentPayload = {
   name: string;
@@ -17,7 +17,9 @@ export type EquipmentQueries = {
   page?: number;
   skip?: number;
   sortBy?: string;
+  order?: "asc" | "desc";
   sortOrder?: "asc" | "desc";
+  search?: string;
   searchTerm?: string;
   categoryId?: string;
 };

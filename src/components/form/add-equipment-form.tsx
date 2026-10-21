@@ -1,6 +1,17 @@
 "use client";
-import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
+
 import { useForm } from "@tanstack/react-form";
+import { FileText, FileUp, X } from "lucide-react";
+
+import { useCreateEquipment } from "@/hooks";
+import { useGetAllCategories } from "@/hooks/category.hook";
+import { formateFileSize } from "@/utils/file-size.utils";
+import {
+  createEquipmentPayloadValidationZodSchema,
+  MAX_IMAGE_FILES,
+} from "@/validation/equipment.validation";
+import { Button } from "../ui/button";
+import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import {
   Select,
@@ -9,16 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { Button } from "../ui/button";
-import { useGetAllCategories } from "@/hooks/category.hook";
 import { Spinner } from "../ui/spinner";
-import { FileText, FileUp, X } from "lucide-react";
-import { formateFileSize } from "@/utils/file-size.utils";
-import {
-  createEquipmentPayloadValidationZodSchema,
-  MAX_IMAGE_FILES,
-} from "@/validation/equipment.validation";
-import { useCreateEquipment } from "@/hooks";
 import { toast } from "../ui/toast";
 
 export default function AddEquipmentForm() {
@@ -115,14 +117,23 @@ export default function AddEquipmentForm() {
             {(field) => {
               const isInvalid =
                 field.state.meta.isTouched && !field.state.meta.isValid;
+              const selectedCategory = categories.find(
+                (category) => category.id === field.state.value,
+              );
+
               return (
                 <Field data-invalid={isInvalid}>
                   <FieldLabel htmlFor={field.name}>Category</FieldLabel>
                   <Select
-                    value={field.state.value}
+                    value={selectedCategory?.name ?? ""}
                     onValueChange={(value) => {
-                      if (value !== null) {
-                        field.handleChange(value);
+                      if (value === null) return;
+                      const category = categories.find(
+                        (item) => item.name === value,
+                      );
+
+                      if (category) {
+                        field.handleChange(category.id);
                       }
                     }}
                   >
@@ -135,7 +146,7 @@ export default function AddEquipmentForm() {
                     </SelectTrigger>
                     <SelectContent>
                       {categories.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>
+                        <SelectItem key={category.id} value={category.name}>
                           {category.name}
                         </SelectItem>
                       ))}
@@ -271,34 +282,45 @@ export default function AddEquipmentForm() {
               const isInvalid =
                 field.state.meta.isTouched && !field.state.meta.isValid;
               const files = field.state.value;
+
+              const handleFiles = (incoming: File[]) => {
+                if (incoming.length === 0) return;
+
+                const nextFiles = [...files, ...incoming].filter(
+                  (file, index, allFiles) =>
+                    allFiles.findIndex(
+                      (candidate) =>
+                        candidate.name === file.name &&
+                        candidate.size === file.size &&
+                        candidate.lastModified === file.lastModified,
+                    ) === index,
+                );
+
+                field.handleChange(nextFiles.slice(0, MAX_IMAGE_FILES));
+                field.handleBlur();
+              };
+
               return (
                 <Field data-invalid={isInvalid}>
                   <FieldLabel htmlFor="imageUrl">Image</FieldLabel>
                   <div>
-                    <Button
-                      render={<label htmlFor="imageUrl" />}
-                      nativeButton={false}
-                      variant="outline"
-                    >
-                      <FileUp size="4" />
-                      Upload your image
-                    </Button>
+                    <label htmlFor="imageUrl">
+                      <span className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-input bg-input/30 px-3 py-2 text-sm font-medium hover:bg-input/50">
+                        <FileUp size="4" />
+                        Upload your image
+                      </span>
+                    </label>
 
                     <input
                       id="imageUrl"
                       type="file"
                       multiple
-                      className="sr-only"
+                      accept="image/*"
+                      className="hidden"
                       name={field.name}
                       onChange={(e) => {
                         const incoming = Array.from(e.target.files ?? []);
-                        field.handleChange([...files, ...incoming]);
-
-                        if (incoming.length === 0) {
-                          return;
-                        }
-
-                        field.handleChange([...files, ...incoming]);
+                        handleFiles(incoming);
                         e.target.value = "";
                       }}
                     />

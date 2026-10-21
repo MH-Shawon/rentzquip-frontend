@@ -1,15 +1,21 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createEquipment,
   getAllEquipments,
   getEquipmentById,
   updateEquipmentStatusByProvider,
 } from "@/api";
-import { EquipmentQueries, IEquipmentStatus } from "@/types";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import type { EquipmentQueries, IEquipmentStatus } from "@/types";
 
 export const useCreateEquipment = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: createEquipment,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["providersEquipment"] });
+      queryClient.invalidateQueries({ queryKey: ["equipments-all"] });
+    },
   });
 };
 
@@ -30,6 +36,8 @@ export const useGetSingleEquipmentById = (id: string) => {
 };
 
 export const useUpdateEquipmentStatusByProvider = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: ({
       equipmentId,
@@ -38,5 +46,9 @@ export const useUpdateEquipmentStatusByProvider = () => {
       equipmentId: string;
       status: IEquipmentStatus;
     }) => updateEquipmentStatusByProvider(equipmentId, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["providersEquipment"] });
+      queryClient.invalidateQueries({ queryKey: ["equipments-all"] });
+    },
   });
 };

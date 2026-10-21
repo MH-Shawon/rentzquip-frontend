@@ -28,6 +28,8 @@ export interface IProviderQuery {
   page?: number;
   skip?: number;
   sortBy?: string;
+  order?: "asc" | "desc";
   sortOrder?: "asc" | "desc";
+  search?: string;
   searchTerm?: string;
 }

@@ -1,5 +1,5 @@
 import apiClient from "@/lib/apiClient";
-import {
+import type {
   ApiResponse,
   CreateEquipmentPayload,
   EquipmentQueries,
@@ -30,10 +30,31 @@ export const createEquipment = (payload: CreateEquipmentPayload) => {
   });
 };
 
-export const getAllEquipments = (params: EquipmentQueries) => {
-  return apiClient<ApiResponse<EquipmentResponse[]>>("/equipment/all", {
-    params,
-  });
+export const getAllEquipments = async (params: EquipmentQueries = {}) => {
+  const query = Object.fromEntries(
+    Object.entries({
+      page: params.page,
+      limit: params.limit,
+      sortBy: params.sortBy,
+      order: params.order ?? params.sortOrder,
+      search: params.search ?? params.searchTerm,
+      categoryId: params.categoryId,
+    }).filter(
+      ([, value]) => value !== undefined && value !== null && value !== "",
+    ),
+  );
+
+  try {
+    return await apiClient<ApiResponse<EquipmentResponse[]>>("/equipment/all", {
+      query,
+    });
+  } catch (error) {
+    if (Object.keys(query).length === 0) {
+      throw error;
+    }
+
+    return await apiClient<ApiResponse<EquipmentResponse[]>>("/equipment/all");
+  }
 };
 
 export const getEquipmentById = (id: string) => {

@@ -250,3 +250,5 @@ Keep changes focused and easy to review:
 ## Support
 
 For questions about the project or a rental, email [rupongomez@gmail.com](mailto:rupongomez@gmail.com).
+
+# L2B7-rentzquip-frontend

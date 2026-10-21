@@ -1,5 +1,12 @@
 "use client";
 
+import { SearchX } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import type React from "react";
+import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -9,7 +16,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -17,14 +23,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import TablePagination from "@/components/ui/table-pagination";
 import { useDebounce, useGetAllEquipments } from "@/hooks";
-import { EquipmentQueries } from "@/types";
-import { SearchX } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import React, { useState } from "react";
+import type { EquipmentQueries } from "@/types";
 
 export default function EquipmentGrid() {
   const searchParams = useSearchParams();
@@ -59,9 +61,9 @@ export default function EquipmentGrid() {
     page: currentPage,
     limit,
     sortBy,
-    sortOrder,
+    order: sortOrder,
     categoryId,
-    ...(debouncedSearch ? { searchTerm: debouncedSearch } : {}),
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
   };
   const { data, isPending } = useGetAllEquipments(queryParams);
   const equipments = data?.data || [];

@@ -1,6 +1,6 @@
 import apiClient from "@/lib/apiClient";
-import { ApiResponse, EquipmentResponse } from "@/types";
-import {
+import type { ApiResponse, EquipmentResponse } from "@/types";
+import type {
   IProviderQuery,
   ProviderPayload,
   ProviderResponse,
@@ -27,10 +27,31 @@ export const getProviderProfile = () => {
 };
 
 // TODO: change type of data and meta to be more specific
-export const getAllProviders = (params: IProviderQuery) => {
-  return apiClient<ApiResponse<ProviderResponse[]>>("/provider/all", {
-    params: params,
-  });
+export const getAllProviders = async (params: IProviderQuery = {}) => {
+  const query = Object.fromEntries(
+    Object.entries({
+      limit: params.limit,
+      page: params.page,
+      skip: params.skip,
+      sortBy: params.sortBy,
+      order: params.order ?? params.sortOrder,
+      search: params.search ?? params.searchTerm,
+    }).filter(
+      ([, value]) => value !== undefined && value !== null && value !== "",
+    ),
+  );
+
+  try {
+    return await apiClient<ApiResponse<ProviderResponse[]>>("/provider/all", {
+      query,
+    });
+  } catch (error) {
+    if (Object.keys(query).length === 0) {
+      throw error;
+    }
+
+    return await apiClient<ApiResponse<ProviderResponse[]>>("/provider/all");
+  }
 };
 
 export const getProviderById = (id: string) => {
@@ -45,7 +66,5 @@ export const updateProviderStatus = (id: string, status: string) => {
 };
 
 export const getProvidersEquipmentByUserId = () => {
-  return apiClient<ApiResponse<EquipmentResponse[]>>(
-    "/equipment/providers-equipment",
-  );
+  return apiClient<ApiResponse<EquipmentResponse[]>>("/equipment/all");
 };
